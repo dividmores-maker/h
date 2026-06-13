@@ -320,6 +320,9 @@
     <div class="info-row"><span class="label">الوقت المتبقي</span><span class="value">$(session-time-left)</span></div>
     <div class="info-row"><span class="label">تم التحميل</span><span class="value">$(bytes-in-nice)</span></div>
     <div class="info-row"><span class="label">تم الرفع</span><span class="value">$(bytes-out-nice)</span></div>
+    <div class="info-row" id="total-row" style="border-top:1px solid rgba(245,200,66,0.25); margin-top:4px; padding-top:14px;">
+      <span class="label">إجمالي الاستخدام</span><span class="value" id="total-usage">...</span>
+    </div>
 
     <a href="$(link-logout)" class="btn-login">تسجيل الخروج</a>
     <a href="$(link-refresh)" class="btn-secondary">تحديث الحالة</a>
@@ -348,5 +351,27 @@
   }
 </script>
 
+<script>
+  /* ── حساب إجمالي الاستخدام (تحميل + رفع) ── */
+  function formatBytes(bytes) {
+    if (!bytes || isNaN(bytes)) return '0 B';
+    const units = ['B', 'KiB', 'MiB', 'GiB', 'TiB'];
+    let i = 0;
+    let val = bytes;
+    while (val >= 1024 && i < units.length - 1) {
+      val /= 1024;
+      i++;
+    }
+    return val.toFixed(val >= 10 || i === 0 ? 0 : 2) + ' ' + units[i];
+  }
+
+  const bytesIn  = Number('$(bytes-in)')  || 0;
+  const bytesOut = Number('$(bytes-out)') || 0;
+  const total    = bytesIn + bytesOut;
+
+  document.getElementById('total-usage').textContent = formatBytes(total);
+</script>
+
 </body>
 </html>
+
